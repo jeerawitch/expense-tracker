@@ -8,7 +8,11 @@ const links = [
   { href: '/expenses', label: 'Expenses', icon: '💳' },
 ];
 
-export default function Navigation() {
+interface Props {
+  onExportHubClick?: () => void;
+}
+
+export default function Navigation({ onExportHubClick }: Props) {
   const pathname = usePathname();
 
   return (
@@ -19,7 +23,8 @@ export default function Navigation() {
             <span className="text-2xl">💰</span>
             <span className="font-bold text-xl text-gray-900">ExpenseFlow</span>
           </div>
-          <div className="flex gap-1">
+
+          <div className="flex items-center gap-1">
             {links.map(({ href, label, icon }) => (
               <Link
                 key={href}
@@ -34,6 +39,16 @@ export default function Navigation() {
                 <span className="hidden sm:inline">{label}</span>
               </Link>
             ))}
+
+            {onExportHubClick && (
+              <button
+                onClick={onExportHubClick}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-800 hover:text-white transition-all ml-1"
+              >
+                <span>☁️</span>
+                <span className="hidden sm:inline">Export Hub</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
