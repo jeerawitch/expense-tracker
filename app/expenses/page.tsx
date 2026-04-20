@@ -6,11 +6,13 @@ import ExpenseFiltersBar from '@/components/ExpenseFilters';
 import ExpenseList from '@/components/ExpenseList';
 import Modal from '@/components/Modal';
 import ExpenseForm from '@/components/ExpenseForm';
+import ExportModal from '@/components/ExportModal';
 import { Expense } from '@/lib/types';
-import { exportToCSV, formatCurrency, getTotalAmount } from '@/lib/utils';
+import { formatCurrency, getTotalAmount } from '@/lib/utils';
 
 export default function ExpensesPage() {
   const {
+    expenses,
     filteredExpenses,
     filters,
     setFilters,
@@ -22,6 +24,7 @@ export default function ExpensesPage() {
 
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [showExport, setShowExport] = useState(false);
 
   function handleAdd(data: Omit<Expense, 'id' | 'createdAt'>) {
     addExpense(data);
@@ -33,10 +36,6 @@ export default function ExpensesPage() {
       updateExpense(editingExpense.id, data);
       setEditingExpense(null);
     }
-  }
-
-  function handleExport() {
-    exportToCSV(filteredExpenses);
   }
 
   if (!isLoaded) {
@@ -63,12 +62,19 @@ export default function ExpensesPage() {
             total
           </p>
         </div>
+        <button
+          onClick={() => setShowExport(true)}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          <span>⬇</span>
+          <span className="hidden sm:inline">Export</span>
+        </button>
       </div>
 
       <ExpenseFiltersBar
         filters={filters}
         onChange={setFilters}
-        onExport={handleExport}
+        onExport={() => setShowExport(true)}
         onAddNew={() => setShowForm(true)}
         total={filteredExpenses.length}
       />
@@ -94,6 +100,12 @@ export default function ExpensesPage() {
           onCancel={() => setEditingExpense(null)}
         />
       </Modal>
+
+      <ExportModal
+        isOpen={showExport}
+        onClose={() => setShowExport(false)}
+        expenses={expenses}
+      />
     </div>
   );
 }
